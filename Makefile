@@ -29,13 +29,13 @@ env-port-close:
 	@docker compose down port-forwarder
 
 migrate-create:
-	@if [ -z "$(seq)" ]; then \
-		echo "Usage: make migrate-create seq=name_new_version_database"; \
+	@if [ -z "$(name)" ]; then \
+		echo "Usage: make migrate-create name=name_new_version_database"; \
 		exit 1; \
 	fi
 
 	@docker compose run --rm todoapp-postgres-migrate \
-		create -ext sql -dir /migrations -seq "$(seq)"
+		create -ext sql -dir /migrations -seq "$(name)"
 
 migrate-up:
 	@docker compose run --rm todoapp-postgres-migrate \
