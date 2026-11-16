@@ -26,7 +26,7 @@ func FromContext(ctx context.Context) *Logger {
 	return log
 }
 
-func NewLogger(config LoggerConfig) (*Logger, error) {
+func NewLogger(config Config) (*Logger, error) {
 	zapLvl := zap.NewAtomicLevel()
 
 	if err := zapLvl.UnmarshalText([]byte(config.Level)); err != nil {
