@@ -26,9 +26,10 @@ func NewHTTPResponseHandler(
 
 func (h *HTTPResponseHandler) PanicResponse(p any, msg string) {
 	statusCode := http.StatusInternalServerError
-	err := fmt.Errorf("unexpected panic: %w", p)
 
+	err := fmt.Errorf("unexpected panic: %w", p)
 	h.log.Error(msg, zap.Error(err))
+
 	h.rw.WriteHeader(statusCode)
 
 	response := map[string]string{

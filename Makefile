@@ -1,4 +1,4 @@
-.PHONY: env-up env-down env-cleanup env-port-forward env-port-close migrate-create migrate-up migrate-down help
+.PHONY: run env-up env-down env-cleanup env-port-forward env-port-close migrate-create migrate-up migrate-down help
 
 include .env
 export
@@ -8,6 +8,11 @@ export PROJECT_ROOT := $(shell pwd)
 .DEFAULT_GOAL := help
 
 POSTGRES_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
+
+run:
+	@export LOGGER_FOLDER=${PROJECT_ROOT}/out/logs && \
+	go mod tidy && \
+	go run cmd/todoapp/main.go
 
 env-up:
 	@docker compose up -d todoapp-postgres
@@ -51,6 +56,7 @@ migrate-down:
 
 help:
 	@echo "Доступные цели:"
+	@echo "  run              - Запустить приложение      "
 	@echo "  env-up           - Запустить окружение       "
 	@echo "  env-down         - Остановить окружение      "
 	@echo "  env-cleanup      - Удалить данные окружения  "

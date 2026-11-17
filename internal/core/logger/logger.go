@@ -41,7 +41,7 @@ func NewLogger(config Config) (*Logger, error) {
 
 	logFilePath := filepath.Join(
 		config.Folder,
-		fmt.Sprint("%s.log", timestamp),
+		fmt.Sprintf("%s.log", timestamp),
 	)
 
 	logFile, err := os.OpenFile(logFilePath, os.O_CREATE|os.O_WRONLY, 0644)
@@ -77,6 +77,6 @@ func (l *Logger) With(field ...zap.Field) *Logger {
 
 func (l *Logger) Close() {
 	if err := l.file.Close(); err != nil {
-
+		fmt.Println("failed to close application logger:", err)
 	}
 }

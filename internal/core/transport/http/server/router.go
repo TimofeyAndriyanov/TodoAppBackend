@@ -1,6 +1,9 @@
 package core_http_server
 
-import "net/http"
+import (
+	"fmt"
+	"net/http"
+)
 
 type ApiVersion string
 
@@ -23,5 +26,8 @@ func NewAPIVersionRouter(
 }
 
 func (r *APIVersionRouter) RegisterRouters(routers ...Route) {
-
+	for _, route := range routers {
+		pattern := fmt.Sprintf("%s %s", route.Method, route.Path)
+		r.Handle(pattern, route.Handler)
+	}
 }
