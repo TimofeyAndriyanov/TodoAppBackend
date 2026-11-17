@@ -1,4 +1,4 @@
-package core_http
+package core_http_server
 
 import (
 	"net/http"
@@ -11,4 +11,15 @@ type Route struct {
 	Path       string
 	Handler    http.HandlerFunc
 	Middleware []core_http_middleware.Middleware
+}
+
+func NewRoute(
+	method, path string,
+	handler http.HandlerFunc,
+) Route {
+	return Route{
+		Method:  method,
+		Path:    path,
+		Handler: handler,
+	}
 }
