@@ -1,4 +1,4 @@
-package service
+package users_service
 
 import (
 	"context"
@@ -15,6 +15,14 @@ type UsersRepository interface {
 	GetUsers(ctx context.Context, limit, offset *int) ([]domain.User, error)
 }
 
-type UserService struct {
+type UsersService struct {
 	usersRepository UsersRepository
+}
+
+func NewUsersService(
+	usersRepository UsersRepository,
+) *UsersService {
+	return &UsersService{
+		usersRepository: usersRepository,
+	}
 }
