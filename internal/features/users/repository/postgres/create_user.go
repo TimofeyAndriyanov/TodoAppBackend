@@ -21,7 +21,7 @@ func (r *usersRepository) CreateUser(
 		RETURNING id, version, full_name, phone_number;
 	`
 
-	row := r.pool.QueryRow(ctx, query)
+	row := r.pool.QueryRow(ctx, query, user.FullName, user.PhoneNumber)
 
 	var userModel UserModel
 

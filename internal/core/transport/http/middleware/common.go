@@ -22,6 +22,7 @@ func RequestID() Middleware {
 
 			r.Header.Set(RequestIDHeader, requestID)
 			w.Header().Set(RequestIDHeader, requestID)
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 
 			next.ServeHTTP(w, r)
 		})
@@ -77,6 +78,7 @@ func Trace() Middleware {
 
 			log.Debug(
 				">>> incoming HTTP request",
+				zap.String("http_method", r.Method),
 				zap.Time("time", before.UTC()),
 			)
 

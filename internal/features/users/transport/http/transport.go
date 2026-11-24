@@ -22,6 +22,11 @@ type UserService interface {
 		ctx context.Context,
 		limit, offset *int,
 	) ([]domain.User, error)
+
+	GetUser(
+		ctx context.Context,
+		id int,
+	) (domain.User, error)
 }
 
 func NewUsersHTTPHandler(
@@ -47,17 +52,17 @@ func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 		{
 			Method:  http.MethodGet,
 			Path:    "/users/{id}",
-			Handler: nil,
+			Handler: h.GetUser,
 		},
-		{
-			Method:  http.MethodPatch,
-			Path:    "/users/{id}",
-			Handler: nil,
-		},
-		{
-			Method:  http.MethodDelete,
-			Path:    "/users/{id}",
-			Handler: nil,
-		},
+		//{
+		//	Method:  http.MethodPatch,
+		//	Path:    "/users/{id}",
+		//	Handler: nil,
+		//},
+		//{
+		//	Method:  http.MethodDelete,
+		//	Path:    "/users/{id}",
+		//	Handler: nil,
+		//},
 	}
 }

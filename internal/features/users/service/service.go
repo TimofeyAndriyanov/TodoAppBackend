@@ -16,6 +16,11 @@ type UsersRepository interface {
 		ctx context.Context,
 		limit, offset *int,
 	) ([]domain.User, error)
+
+	GetUser(
+		ctx context.Context,
+		id int,
+	) (domain.User, error)
 }
 
 type UsersService struct {
