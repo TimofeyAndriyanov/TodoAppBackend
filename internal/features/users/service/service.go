@@ -26,6 +26,12 @@ type UsersRepository interface {
 		ctx context.Context,
 		id int,
 	) error
+
+	PatchUser(
+		ctx context.Context,
+		id int,
+		user domain.User,
+	) (domain.User, error)
 }
 
 type UsersService struct {
