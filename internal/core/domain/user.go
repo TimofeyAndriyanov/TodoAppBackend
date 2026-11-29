@@ -41,10 +41,10 @@ func NewUserUninitialized(
 }
 
 func (u *User) Validate() error {
-	if fullnameLength := len([]rune(u.FullName)); fullnameLength < 3 || fullnameLength > 100 {
+	if len := len([]rune(u.FullName)); len < 3 || len > 100 {
 		return fmt.Errorf(
 			"invalid `Fullname` len: %d: %w",
-			fullnameLength,
+			len,
 			core_errors.ErrInvalidArgument,
 		)
 	}
@@ -53,10 +53,10 @@ func (u *User) Validate() error {
 		return nil
 	}
 
-	if phoneNumberLen := len([]rune(*u.PhoneNumber)); phoneNumberLen < 10 || phoneNumberLen > 15 {
+	if len := len([]rune(*u.PhoneNumber)); len < 10 || len > 15 {
 		return fmt.Errorf(
 			"invalid `PhoneNumber` len: %d: %w",
-			phoneNumberLen,
+			len,
 			core_errors.ErrInvalidArgument,
 		)
 	}
@@ -74,6 +74,16 @@ func (u *User) Validate() error {
 type UserPatch struct {
 	FullName    Nullable[string]
 	PhoneNumber Nullable[string]
+}
+
+func NewUserPatch(
+	fullName,
+	phoneNumber Nullable[string],
+) UserPatch {
+	return UserPatch{
+		FullName:    fullName,
+		PhoneNumber: phoneNumber,
+	}
 }
 
 func (p *UserPatch) Validate() error {

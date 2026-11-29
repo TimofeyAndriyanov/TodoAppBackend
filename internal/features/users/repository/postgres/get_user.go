@@ -7,7 +7,7 @@ import (
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
-	"github.com/jackc/pgx/v5"
+	core_postgres_pool "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/repository/postgres/pool"
 )
 
 func (r *usersRepository) GetUser(
@@ -18,7 +18,7 @@ func (r *usersRepository) GetUser(
 	defer cancel()
 
 	query := `
-		SELECT * FROM todoapp.users WHERE id=$1
+		SELECT * FROM todoapp.users WHERE id=$1;
 	`
 
 	row := r.pool.QueryRow(ctx, query, id)
@@ -31,7 +31,7 @@ func (r *usersRepository) GetUser(
 		&userModel.FullName,
 		&userModel.PhoneNumber,
 	); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.User{}, fmt.Errorf(
 				"user with id='%d': %w",
 				id,

@@ -8,7 +8,7 @@ import (
 	"syscall"
 
 	core_logger "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/logger"
-	core_postgres_pool "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/repository/postgres/pool"
+	core_pgx_pool "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/middleware"
 	core_http_server "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/server"
 	users_postgres_repository "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/users/repository/postgres"
@@ -34,9 +34,9 @@ func main() {
 	defer logger.Close()
 
 	logger.Debug("initiazling postgres connection pool")
-	pool, err := core_postgres_pool.NewConnectionPool(
+	pool, err := core_pgx_pool.NewPool(
 		ctx,
-		core_postgres_pool.NewConfigMust(),
+		core_pgx_pool.NewConfigMust(),
 	)
 
 	if err != nil {
@@ -62,8 +62,8 @@ func main() {
 		logger,
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
-		core_http_middleware.Painc(),
 		core_http_middleware.Trace(),
+		core_http_middleware.Painc(),
 	)
 	httpServer.RegisterAPIRouters(apiVersionRouter)
 

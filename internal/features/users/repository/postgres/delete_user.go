@@ -15,7 +15,7 @@ func (r *usersRepository) DeleteUser(
 	defer cancel()
 
 	query := `
-		DELETE FROM todoapp.users WHERE id=$1
+		DELETE FROM todoapp.users WHERE id=$1;
 	`
 
 	cmdTag, err := r.pool.Exec(ctx, query, id)
