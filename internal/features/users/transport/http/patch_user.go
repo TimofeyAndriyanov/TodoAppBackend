@@ -29,7 +29,7 @@ func (r *PatchUserRequest) Validate() error {
 
 		if len := len([]rune(*r.FullName.Value)); len < 3 || len > 100 {
 			return fmt.Errorf(
-				"`FullName` must be between 3 and 100 symbols",
+				"`FullName` must be between 3 and 100 symbols: %w",
 				core_errors.ErrInvalidArgument,
 			)
 		}
@@ -38,14 +38,14 @@ func (r *PatchUserRequest) Validate() error {
 	if r.PhoneNumber.Set && r.PhoneNumber.Value != nil {
 		if len := len([]rune(*r.PhoneNumber.Value)); len < 10 || len > 15 {
 			return fmt.Errorf(
-				"`PhoneNumber` must be between 10 and 15 symbols",
+				"`PhoneNumber` must be between 10 and 15 symbols: %w",
 				core_errors.ErrInvalidArgument,
 			)
 		}
 
 		if !strings.HasPrefix(*r.PhoneNumber.Value, "+") {
 			return fmt.Errorf(
-				"`PhoneNumber` must startswith `+` symbol",
+				"`PhoneNumber` must startswith `+` symbol: %w",
 				core_errors.ErrInvalidArgument,
 			)
 		}
