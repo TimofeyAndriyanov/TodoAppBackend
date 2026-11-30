@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
+	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
 	core_logger "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/logger"
 	core_http_request "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/request"
 	core_http_response "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/response"
@@ -20,21 +21,33 @@ type PatchUserRequest struct {
 func (r *PatchUserRequest) Validate() error {
 	if r.FullName.Set {
 		if r.FullName.Value == nil {
-			return fmt.Errorf("`FullName` can't be NULL")
+			return fmt.Errorf(
+				"`FullName` can't be NULL",
+				core_errors.ErrInvalidArgument,
+			)
 		}
 
 		if len := len([]rune(*r.FullName.Value)); len < 3 || len > 100 {
-			return fmt.Errorf("`FullName` must be between 3 and 100 symbols")
+			return fmt.Errorf(
+				"`FullName` must be between 3 and 100 symbols",
+				core_errors.ErrInvalidArgument,
+			)
 		}
 	}
 
 	if r.PhoneNumber.Set && r.PhoneNumber.Value != nil {
 		if len := len([]rune(*r.PhoneNumber.Value)); len < 10 || len > 15 {
-			return fmt.Errorf("`PhoneNumber` must be between 10 and 15 symbols")
+			return fmt.Errorf(
+				"`PhoneNumber` must be between 10 and 15 symbols",
+				core_errors.ErrInvalidArgument,
+			)
 		}
 
 		if !strings.HasPrefix(*r.PhoneNumber.Value, "+") {
-			return fmt.Errorf("`PhoneNumber` ")
+			return fmt.Errorf(
+				"`PhoneNumber` must startswith `+` symbol",
+				core_errors.ErrInvalidArgument,
+			)
 		}
 	}
 
