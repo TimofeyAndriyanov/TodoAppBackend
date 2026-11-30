@@ -22,7 +22,7 @@ func (r *PatchUserRequest) Validate() error {
 	if r.FullName.Set {
 		if r.FullName.Value == nil {
 			return fmt.Errorf(
-				"`FullName` can't be NULL",
+				"`FullName` can't be NULL: %w",
 				core_errors.ErrInvalidArgument,
 			)
 		}
