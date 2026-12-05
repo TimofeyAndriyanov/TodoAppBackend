@@ -1,4 +1,4 @@
-.PHONY: env-up env-down env-cleanup env-port-forward env-port-close migrate-create migrate-up migrate-down help
+.PHONY: run env-up env-down env-cleanup env-port-forward env-port-close migrate-create migrate-up migrate-down help
 
 include .env
 export
@@ -8,6 +8,12 @@ export PROJECT_ROOT := $(shell pwd)
 .DEFAULT_GOAL := help
 
 POSTGRES_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
+
+run:
+	@export LOGGER_FOLDER=${PROJECT_ROOT}/out/logs && \
+	export POSTGRES_HOST=localhost && \
+	go mod tidy && \
+	go run ${PROJECT_ROOT}/cmd/todoapp/main.go
 
 env-up:
 	@docker compose up -d todoapp-postgres
@@ -29,13 +35,13 @@ env-port-close:
 	@docker compose down port-forwarder
 
 migrate-create:
-	@if [ -z "$(seq)" ]; then \
-		echo "Usage: make migrate-create seq=name_new_version_database"; \
+	@if [ -z "$(name)" ]; then \
+		echo "Usage: make migrate-create name=name_new_version_database"; \
 		exit 1; \
 	fi
 
 	@docker compose run --rm todoapp-postgres-migrate \
-		create -ext sql -dir /migrations -seq "$(seq)"
+		create -ext sql -dir /migrations -seq "$(name)"
 
 migrate-up:
 	@docker compose run --rm todoapp-postgres-migrate \
@@ -51,6 +57,7 @@ migrate-down:
 
 help:
 	@echo "Доступные цели:"
+	@echo "  run              - Запустить приложение      "
 	@echo "  env-up           - Запустить окружение       "
 	@echo "  env-down         - Остановить окружение      "
 	@echo "  env-cleanup      - Удалить данные окружения  "
