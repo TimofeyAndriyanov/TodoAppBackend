@@ -30,7 +30,7 @@ func taskDTOFromDomain(task domain.Task) TaskDTOResponse {
 	}
 }
 
-func usersDTOFromDomains(tasks []domain.Task) []TaskDTOResponse {
+func tasksDTOFromDomains(tasks []domain.Task) []TaskDTOResponse {
 	tasksDTO := make([]TaskDTOResponse, len(tasks))
 
 	for i, task := range tasks {

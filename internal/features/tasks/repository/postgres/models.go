@@ -1,6 +1,10 @@
 package tasks_postgres_repository
 
-import "time"
+import (
+	"time"
+
+	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
+)
 
 type TaskModel struct {
 	ID           int64      `sql:"id"`
@@ -11,4 +15,23 @@ type TaskModel struct {
 	CreatedAt    time.Time  `sql:"created_at"`
 	CompletedAt  *time.Time `sql:"completed_at"`
 	AuthorUserId int64      `sql:"author_user_id"`
+}
+
+func taskDomainsFromModels(tasks []TaskModel) []domain.Task {
+	tasksDomains := make([]domain.Task, len(tasks))
+
+	for i, task := range tasks {
+		tasksDomains[i] = domain.NewTask(
+			task.ID,
+			task.Version,
+			task.Title,
+			task.Description,
+			task.Completed,
+			task.CreatedAt,
+			task.CompletedAt,
+			task.AuthorUserId,
+		)
+	}
+
+	return tasksDomains
 }
