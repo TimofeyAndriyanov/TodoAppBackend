@@ -16,6 +16,11 @@ type TasksRepository interface {
 		ctx context.Context,
 		userId, limit, offset *int,
 	) ([]domain.Task, error)
+
+	GetTask(
+		ctx context.Context,
+		id int,
+	) (domain.Task, error)
 }
 
 type TasksService struct {

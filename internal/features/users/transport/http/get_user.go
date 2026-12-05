@@ -8,7 +8,7 @@ import (
 	core_http_response "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/response"
 )
 
-type GetUseResponse UserDTOResponse
+type GetUserResponse UserDTOResponse
 
 func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -34,7 +34,7 @@ func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 	}
 
 	responseHandler.JSONResponse(
-		GetUseResponse(userDTOFromDomain(user)),
+		GetUserResponse(userDTOFromDomain(user)),
 		http.StatusOK,
 	)
 }
