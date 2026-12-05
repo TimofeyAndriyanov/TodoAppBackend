@@ -6,18 +6,26 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	core_logger "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/logger"
 	core_pgx_pool "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/middleware"
 	core_http_server "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/server"
+	tasks_postgres_repository "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/tasks/repository/postgres"
+	tasks_service "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/tasks/service"
+	tasks_transport_http "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/tasks/transport/http"
 	users_postgres_repository "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/users/repository/postgres"
 	users_service "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/users/service"
 	users_transport_http "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/users/transport/http"
 	"go.uber.org/zap"
 )
 
+var timeZone = time.UTC
+
 func main() {
+	time.Local = timeZone
+
 	ctx, cancel := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT, syscall.SIGTERM,
@@ -32,6 +40,8 @@ func main() {
 		os.Exit(1)
 	}
 	defer logger.Close()
+
+	logger.Debug("application time zone", zap.Any("zone", timeZone))
 
 	logger.Debug("initiazling postgres connection pool")
 	pool, err := core_pgx_pool.NewPool(
@@ -52,10 +62,18 @@ func main() {
 
 	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(usersService)
 
+	logger.Debug("initiazling feature", zap.String("feature", "tasks"))
+
+	tasksPostgres := tasks_postgres_repository.NewTasksRepository(pool)
+	tasksService := tasks_service.NewTasksService(tasksPostgres)
+
+	tasksTransportHTTP := tasks_transport_http.NewTasksHTTPHandler(tasksService)
+
 	logger.Debug("initiazling HTTP server")
 
 	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
 	apiVersionRouter.RegisterRouters(usersTransportHTTP.Routes()...)
+	apiVersionRouter.RegisterRouters(tasksTransportHTTP.Routes()...)
 
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
