@@ -47,7 +47,7 @@ func (r *usersRepository) PatchUser(
 	); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.User{}, fmt.Errorf(
-				"user with id='%d' concurrentlu accessed: %w",
+				"user with id='%d' concurrently accessed: %w",
 				id,
 				core_errors.ErrConflict,
 			)

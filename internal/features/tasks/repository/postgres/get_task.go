@@ -45,14 +45,5 @@ func (r *tasksRepository) GetTask(
 		return domain.Task{}, fmt.Errorf("scan error: %w", err)
 	}
 
-	return domain.NewTask(
-		taskModel.ID,
-		taskModel.Version,
-		taskModel.Title,
-		taskModel.Description,
-		taskModel.Completed,
-		taskModel.CreatedAt,
-		taskModel.CompletedAt,
-		taskModel.AuthorUserId,
-	), nil
+	return taskDomainFromModel(taskModel), nil
 }
