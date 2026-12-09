@@ -2,19 +2,20 @@ package tasks_postgres_repository
 
 import (
 	"time"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 )
 
 type TaskModel struct {
-	ID           int64      `sql:"id"`
+	ID           uuid.UUID  `sql:"id"`
 	Version      int64      `sql:"version"`
 	Title        string     `sql:"title"`
 	Description  *string    `sql:"description"`
 	Completed    bool       `sql:"completed"`
 	CreatedAt    time.Time  `sql:"created_at"`
 	CompletedAt  *time.Time `sql:"completed_at"`
-	AuthorUserId int64      `sql:"author_user_id"`
+	AuthorUserId uuid.UUID  `sql:"author_user_id"`
 }
 
 func taskDomainFromModel(task TaskModel) domain.Task {

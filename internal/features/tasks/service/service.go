@@ -2,6 +2,7 @@ package tasks_service
 
 import (
 	"context"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 )
@@ -14,22 +15,23 @@ type TasksRepository interface {
 
 	GetTasks(
 		ctx context.Context,
-		userId, limit, offset *int,
+		userId uuid.UUID,
+		limit, offset *int,
 	) ([]domain.Task, error)
 
 	GetTask(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 	) (domain.Task, error)
 
 	DeleteTask(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 	) error
 
 	PatchTask(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 		task domain.Task,
 	) (domain.Task, error)
 }

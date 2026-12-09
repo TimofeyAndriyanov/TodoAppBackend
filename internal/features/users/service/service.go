@@ -2,6 +2,7 @@ package users_service
 
 import (
 	"context"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 )
@@ -19,17 +20,17 @@ type UsersRepository interface {
 
 	GetUser(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 	) (domain.User, error)
 
 	DeleteUser(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 	) error
 
 	PatchUser(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 		user domain.User,
 	) (domain.User, error)
 }

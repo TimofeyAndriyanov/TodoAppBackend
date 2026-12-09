@@ -3,13 +3,14 @@ package tasks_service
 import (
 	"context"
 	"fmt"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 )
 
 func (s *TasksService) GetTask(
 	ctx context.Context,
-	id int,
+	id uuid.UUID,
 ) (domain.Task, error) {
 	task, err := s.tasksRepository.GetTask(ctx, id)
 	if err != nil {

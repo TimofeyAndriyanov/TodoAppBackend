@@ -2,19 +2,20 @@ package tasks_transport_http
 
 import (
 	"time"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 )
 
 type TaskDTOResponse struct {
-	ID           int64      `json:"id"`
+	ID           uuid.UUID  `json:"id"`
 	Version      int64      `json:"version"`
 	Title        string     `json:"title"`
 	Description  *string    `json:"description"`
 	Completed    bool       `json:"completed"`
 	CreatedAt    time.Time  `json:"created_at"`
 	CompletedAt  *time.Time `json:"completed_at"`
-	AuthorUserId int64      `json:"author_user_id"`
+	AuthorUserId uuid.UUID  `json:"author_user_id"`
 }
 
 func taskDTOFromDomain(task domain.Task) TaskDTOResponse {

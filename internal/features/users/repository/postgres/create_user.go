@@ -3,6 +3,7 @@ package users_postgres_repository
 import (
 	"context"
 	"fmt"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 )
@@ -16,12 +17,12 @@ func (r *usersRepository) CreateUser(
 
 	query := `
 		INSERT INTO todoapp.users (
-			full_name, phone_number
-		) VALUES ($1, $2)
+			id, full_name, phone_number
+		) VALUES ($1, $2, $3)
 		RETURNING *;
 	`
 
-	row := r.pool.QueryRow(ctx, query, user.FullName, user.PhoneNumber)
+	row := r.pool.QueryRow(ctx, query, uuid.New(), user.FullName, user.PhoneNumber)
 
 	var userModel UserModel
 

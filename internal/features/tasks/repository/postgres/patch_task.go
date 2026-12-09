@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
@@ -12,14 +13,14 @@ import (
 
 func (r *tasksRepository) PatchTask(
 	ctx context.Context,
-	id int,
+	id uuid.UUID,
 	task domain.Task,
 ) (domain.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
 	query := `
-		UPDATE todoapp.users
+		UPDATE todoapp.tasks
 			SET
 				title=$1,
 				description=$2,
@@ -55,8 +56,8 @@ func (r *tasksRepository) PatchTask(
 	); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.Task{}, fmt.Errorf(
-				"task with id='%d' concurrently accessed: %w",
-				id,
+				"task with id='%s' concurrently accessed: %w",
+				id.String(),
 				core_errors.ErrConflict,
 			)
 		}

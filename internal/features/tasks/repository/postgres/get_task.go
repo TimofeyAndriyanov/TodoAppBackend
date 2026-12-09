@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
@@ -12,7 +13,7 @@ import (
 
 func (r *tasksRepository) GetTask(
 	ctx context.Context,
-	id int,
+	id uuid.UUID,
 ) (domain.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
@@ -37,8 +38,8 @@ func (r *tasksRepository) GetTask(
 	); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.Task{}, fmt.Errorf(
-				"task with id='%d': %w",
-				id,
+				"task with id='%s': %w",
+				id.String(),
 				core_errors.ErrNotFound,
 			)
 		}

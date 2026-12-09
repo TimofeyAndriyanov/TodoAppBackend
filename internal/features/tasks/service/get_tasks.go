@@ -3,6 +3,7 @@ package tasks_service
 import (
 	"context"
 	"fmt"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
@@ -10,7 +11,8 @@ import (
 
 func (s *TasksService) GetTasks(
 	ctx context.Context,
-	userId, limit, offset *int,
+	userId uuid.UUID,
+	limit, offset *int,
 ) ([]domain.Task, error) {
 	if limit != nil && *limit < 0 {
 		return nil, fmt.Errorf(

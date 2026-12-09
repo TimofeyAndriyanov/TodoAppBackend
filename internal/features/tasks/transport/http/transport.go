@@ -3,6 +3,7 @@ package tasks_transport_http
 import (
 	"context"
 	"net/http"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 	core_http_server "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/server"
@@ -20,22 +21,23 @@ type TasksService interface {
 
 	GetTasks(
 		ctx context.Context,
-		userId, limit, offset *int,
+		userId uuid.UUID,
+		limit, offset *int,
 	) ([]domain.Task, error)
 
 	GetTask(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 	) (domain.Task, error)
 
 	DeleteTask(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 	) error
 
 	PatchTask(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 		patch domain.TaskPatch,
 	) (domain.Task, error)
 }
@@ -62,17 +64,17 @@ func (h *TasksHTTPHandler) Routes() []core_http_server.Route {
 		},
 		{
 			Method:  http.MethodGet,
-			Path:    "/task/{id}",
+			Path:    "/tasks/{id}",
 			Handler: h.GetTask,
 		},
 		{
 			Method:  http.MethodDelete,
-			Path:    "/task/{id}",
+			Path:    "/tasks/{id}",
 			Handler: h.DeleteTask,
 		},
 		{
 			Method:  http.MethodPatch,
-			Path:    "/task/{id}",
+			Path:    "/tasks/{id}",
 			Handler: h.PatchTask,
 		},
 	}

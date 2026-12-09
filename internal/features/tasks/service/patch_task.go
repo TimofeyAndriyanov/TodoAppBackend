@@ -3,13 +3,14 @@ package tasks_service
 import (
 	"context"
 	"fmt"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 )
 
 func (s *TasksService) PatchTask(
 	ctx context.Context,
-	id int,
+	id uuid.UUID,
 	patch domain.TaskPatch,
 ) (domain.Task, error) {
 	task, err := s.tasksRepository.GetTask(ctx, id)

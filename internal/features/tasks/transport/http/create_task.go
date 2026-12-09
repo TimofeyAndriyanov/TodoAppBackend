@@ -2,6 +2,7 @@ package tasks_transport_http
 
 import (
 	"net/http"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 	core_logger "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/logger"
@@ -10,9 +11,9 @@ import (
 )
 
 type CreateTaskRequestDTO struct {
-	Title        string  `json:"title" validate:"required,min=1,max=100"`
-	Description  *string `json:"description" validate:"omitempty,min=1,max=1000"`
-	AuthorUserId int64   `json:"author_user_id" validate:"required"`
+	Title        string    `json:"title" validate:"required,min=1,max=100"`
+	Description  *string   `json:"description" validate:"omitempty,min=1,max=1000"`
+	AuthorUserId uuid.UUID `json:"author_user_id" validate:"required"`
 }
 
 type CreateTaskResponseDTO TaskDTOResponse

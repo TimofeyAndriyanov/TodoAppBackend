@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
@@ -19,19 +20,21 @@ func (r *tasksRepository) CreateTask(
 
 	query := `
 		INSERT INTO todoapp.tasks (
+			id,
 			title,
 			description,
 			completed,
 			created_at,
 			completed_at,
 			author_user_id
-		) VALUES ($1, $2, $3, $4, $5, $6)
+		) VALUES ($1, $2, $3, $4, $5, $6, $7)
 		RETURNING *;
 	`
 
 	row := r.pool.QueryRow(
 		ctx,
 		query,
+		uuid.New(),
 		task.Title,
 		task.Description,
 		task.Completed,
@@ -54,9 +57,9 @@ func (r *tasksRepository) CreateTask(
 	); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrViolatesForeignKey) {
 			return domain.Task{}, fmt.Errorf(
-				"%v: user with id='%d': %w",
+				"%v: user with id='%s': %w",
 				err,
-				task.AuthorUserId,
+				task.AuthorUserId.String(),
 				core_errors.ErrNotFound,
 			)
 		}

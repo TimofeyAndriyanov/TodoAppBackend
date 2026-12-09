@@ -3,19 +3,20 @@ package domain
 import (
 	"fmt"
 	"time"
+	"uuid"
 
 	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
 )
 
 type Task struct {
-	ID           int64
+	ID           uuid.UUID
 	Version      int64
 	Title        string
 	Description  *string
 	Completed    bool
 	CreatedAt    time.Time
 	CompletedAt  *time.Time
-	AuthorUserId int64
+	AuthorUserId uuid.UUID
 }
 
 func (t *Task) Validate() error {
@@ -64,13 +65,14 @@ func (t *Task) Validate() error {
 }
 
 func NewTask(
-	id, version int64,
+	id uuid.UUID,
+	version int64,
 	title string,
 	description *string,
 	completed bool,
 	createdAt time.Time,
 	completedAt *time.Time,
-	authorUserId int64,
+	authorUserId uuid.UUID,
 ) Task {
 	return Task{
 		ID:           id,
@@ -87,7 +89,7 @@ func NewTask(
 func NewTaskUninitialized(
 	title string,
 	description *string,
-	authorUserId int64,
+	authorUserId uuid.UUID,
 ) Task {
 	return NewTask(
 		UninitializedID,

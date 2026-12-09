@@ -3,24 +3,26 @@ package tasks_postgres_repository
 import (
 	"context"
 	"fmt"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 )
 
 func (r *tasksRepository) GetTasks(
 	ctx context.Context,
-	userId, limit, offset *int,
+	userId uuid.UUID,
+	limit, offset *int,
 ) ([]domain.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
 	query := `
-		SELECT * FROM todoapp.users %s ORDER BY id ASC LIMIT $1 OFFSET $2;
+		SELECT * FROM todoapp.tasks %s ORDER BY id ASC LIMIT $1 OFFSET $2;
 	`
 
 	args := []any{limit, offset}
 
-	if userId != nil {
+	if userId != uuid.Nil() {
 		query = fmt.Sprintf(query, "WHERE author_user_id=$3")
 		args = append(args, userId)
 	} else {
