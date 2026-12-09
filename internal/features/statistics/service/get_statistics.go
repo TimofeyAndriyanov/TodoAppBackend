@@ -33,43 +33,5 @@ func (s *StatisticsService) GetStatistics(
 		)
 	}
 
-	return calcStatistics(statistics), nil
-}
-
-func calcStatistics(tasks []domain.Task) domain.Statistics {
-	if len(tasks) == 0 {
-		return domain.Statistics{}
-	}
-
-	tasksCreated := len(tasks)
-
-	tasksCompleted := 0
-	var totalCompletedDuration time.Duration
-
-	for _, task := range tasks {
-		if task.Completed {
-			tasksCompleted++
-		}
-
-		if duration := task.CompletionDuration(); duration != nil {
-			totalCompletedDuration += *duration
-		}
-	}
-
-	tasksCompletedRate := float64(tasksCompleted) / float64(tasksCreated) * 100
-
-	var tasksAverageCompletionTime *time.Duration
-
-	if tasksCompleted > 0 && totalCompletedDuration != 0 {
-		avg := totalCompletedDuration / time.Duration(tasksCompleted)
-
-		tasksAverageCompletionTime = &avg
-	}
-
-	return domain.Statistics{
-		TasksCreated:               tasksCreated,
-		TasksCompleted:             tasksCompleted,
-		TasksCompletedRate:         &tasksCompletedRate,
-		TasksAverageCompletionTime: tasksAverageCompletionTime,
-	}
+	return domain.CalcStatistics(statistics), nil
 }
