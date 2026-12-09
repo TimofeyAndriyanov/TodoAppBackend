@@ -49,7 +49,7 @@ func getUserIdLimitOffsetQueryParams(r *http.Request) (uuid.UUID, *int, *int, er
 		offsetQueryParamKey = "offset"
 	)
 
-	userId, err := core_http_request.GetUuidQueryParam(r, limitQueryParamKey)
+	userId, err := core_http_request.GetUuidQueryParam(r, userIdQueryParamKey)
 
 	if err != nil {
 		return uuid.Nil(), nil, nil, fmt.Errorf("get 'user_id' query param: %w", err)
