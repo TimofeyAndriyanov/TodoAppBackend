@@ -19,6 +19,19 @@ type Task struct {
 	AuthorUserId uuid.UUID
 }
 
+func (t *Task) CompletionDuration() *time.Duration {
+	if !t.Completed {
+		return nil
+	}
+
+	if t.CompletedAt == nil {
+		return nil
+	}
+
+	duration := t.CompletedAt.Sub(t.CreatedAt)
+	return &duration
+}
+
 func (t *Task) Validate() error {
 	if len := len([]rune(t.Title)); len < 1 || len > 100 {
 		return fmt.Errorf(
