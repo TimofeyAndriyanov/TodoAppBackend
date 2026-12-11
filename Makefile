@@ -15,6 +15,12 @@ run:
 	go mod tidy && \
 	go run ${PROJECT_ROOT}/cmd/todoapp/main.go
 
+deploy:
+	@docker compose up -d --build todoapp
+
+undeploy:
+	@docker compose down todoapp
+
 env-up:
 	@docker compose up -d todoapp-postgres
 
@@ -64,15 +70,21 @@ logs-cleanup:
 		echo "Очистка логов отменена"; \
 	fi
 
+docker-ps:
+	@docker compose ps
+
 help:
 	@echo "Доступные цели:"
-	@echo "  run              - Запустить приложение      "
-	@echo "  env-up           - Запустить окружение       "
-	@echo "  env-down         - Остановить окружение      "
-	@echo "  env-cleanup      - Удалить данные окружения  "
-	@echo "  env-port-forward - Открыть порт к базе       "
-	@echo "  env-port-close   - Закрыть порт к базе       "
-	@echo "  migrate-create   - Создать миграцию          "
-	@echo "  migrate-up       - Применить миграции        "
-	@echo "  migrate-down     - Откатить миграции         "
-	@echo "  help             - Все доступные цели        "
+	@echo "  run              - Локальный запуск               "
+	@echo "  deploy           - Запустить в docker контейнере  "
+	@echo "  undeploy         - Остановить docker контейнер    "
+	@echo "  env-up           - Запустить окружение            "
+	@echo "  env-down         - Остановить окружение           "
+	@echo "  env-cleanup      - Удалить данные окружения       "
+	@echo "  env-port-forward - Открыть порт к базе            "
+	@echo "  env-port-close   - Закрыть порт к базе            "
+	@echo "  migrate-create   - Создать миграцию               "
+	@echo "  migrate-up       - Применить миграции             "
+	@echo "  migrate-down     - Откатить миграции              "
+	@echo "  logs-cleanup     - Удалить все логи               "
+	@echo "  help             - Все доступные цели             "

@@ -1,4 +1,20 @@
 services:
+  todoapp:
+    container_name: todoapp
+    build:
+      context: ${PROJECT_ROOT}
+    env_file:
+      - ${PROJECT_ROOT}/.env
+    environment:
+      - HTTP_ADDR=:5050
+      - POSTGRES_HOST=todoapp-postgres
+      - LOGGER_FOLDER=/app/out/logs
+    volumes:
+      - ${PROJECT_ROOT}/out/logs:/app/out/logs
+    ports:
+      - "5050:5050"
+    restart: always
+    
   todoapp-postgres:
     image: postgres:18.7-alpine
     container_name: todoapp-env-postgres
