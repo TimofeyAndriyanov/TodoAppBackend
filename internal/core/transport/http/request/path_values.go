@@ -3,25 +3,25 @@ package core_http_request
 import (
 	"fmt"
 	"net/http"
-	"strconv"
+	"uuid"
 
 	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
 )
 
-func GetIntPathValue(r *http.Request, key string) (int, error) {
+func GetUuidPathValue(r *http.Request, key string) (uuid.UUID, error) {
 	pathValue := r.PathValue(key)
 	if pathValue == "" {
-		return 0, fmt.Errorf(
+		return uuid.Nil(), fmt.Errorf(
 			"no key='%s' in path values: %w",
 			key,
 			core_errors.ErrInvalidArgument,
 		)
 	}
 
-	val, err := strconv.Atoi(pathValue)
+	val, err := uuid.Parse(pathValue)
 	if err != nil {
-		return 0, fmt.Errorf(
-			"path value='%s' by key='%s' not a valid integer: %v: %w",
+		return uuid.Nil(), fmt.Errorf(
+			"path value='%s' by key='%s' not a valid uuid: %v: %w",
 			pathValue,
 			key,
 			err,

@@ -1,6 +1,8 @@
 package domain
 
+import "uuid"
+
 var (
-	UninitializedID      int64 = -1
-	UninitializedVersion int64 = -1
+	UninitializedID      uuid.UUID = uuid.Nil()
+	UninitializedVersion int64     = -1
 )

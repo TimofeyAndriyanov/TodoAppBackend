@@ -55,6 +55,15 @@ migrate-down:
 		-database $(POSTGRES_URL) \
 		down
 
+logs-cleanup:
+	@read -p "Очистить все log файлы? Опасность утери логов. [y/N]: " ans; \
+	if [ "$$ans" = "y" ]; then \
+		sudo rm -rf ${PROJECT_ROOT}/out/logs; \
+		echo "Файлы логов очищены"; \
+	else \
+		echo "Очистка логов отменена"; \
+	fi
+
 help:
 	@echo "Доступные цели:"
 	@echo "  run              - Запустить приложение      "

@@ -1,0 +1,71 @@
+package tasks_postgres_repository
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"uuid"
+
+	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
+	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
+	core_postgres_pool "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/repository/postgres/pool"
+)
+
+func (r *tasksRepository) CreateTask(
+	ctx context.Context,
+	task domain.Task,
+) (domain.Task, error) {
+	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
+	defer cancel()
+
+	query := `
+		INSERT INTO todoapp.tasks (
+			id,
+			title,
+			description,
+			completed,
+			created_at,
+			completed_at,
+			author_user_id
+		) VALUES ($1, $2, $3, $4, $5, $6, $7)
+		RETURNING *;
+	`
+
+	row := r.pool.QueryRow(
+		ctx,
+		query,
+		uuid.New(),
+		task.Title,
+		task.Description,
+		task.Completed,
+		task.CreatedAt,
+		task.CompletedAt,
+		task.AuthorUserId,
+	)
+
+	var taskModel TaskModel
+
+	if err := row.Scan(
+		&taskModel.ID,
+		&taskModel.Version,
+		&taskModel.Title,
+		&taskModel.Description,
+		&taskModel.Completed,
+		&taskModel.CreatedAt,
+		&taskModel.CompletedAt,
+		&taskModel.AuthorUserId,
+	); err != nil {
+		if errors.Is(err, core_postgres_pool.ErrViolatesForeignKey) {
+			return domain.Task{}, fmt.Errorf(
+				"%v: user with id='%s': %w",
+				err,
+				task.AuthorUserId.String(),
+				core_errors.ErrNotFound,
+			)
+		}
+
+		return domain.Task{}, fmt.Errorf("scan error: %w", err)
+	}
+
+	return taskDomainFromModel(taskModel), nil
+}

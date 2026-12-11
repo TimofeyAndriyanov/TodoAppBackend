@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
@@ -12,7 +13,7 @@ import (
 
 func (r *usersRepository) PatchUser(
 	ctx context.Context,
-	id int,
+	id uuid.UUID,
 	user domain.User,
 ) (domain.User, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
@@ -47,8 +48,8 @@ func (r *usersRepository) PatchUser(
 	); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.User{}, fmt.Errorf(
-				"user with id='%d' concurrentlu accessed: %w",
-				id,
+				"user with id='%s' concurrently accessed: %w",
+				id.String(),
 				core_errors.ErrConflict,
 			)
 		}

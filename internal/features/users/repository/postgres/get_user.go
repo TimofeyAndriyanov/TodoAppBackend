@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
@@ -12,7 +13,7 @@ import (
 
 func (r *usersRepository) GetUser(
 	ctx context.Context,
-	id int,
+	id uuid.UUID,
 ) (domain.User, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
@@ -33,8 +34,8 @@ func (r *usersRepository) GetUser(
 	); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.User{}, fmt.Errorf(
-				"user with id='%d': %w",
-				id,
+				"user with id='%s': %w",
+				id.String(),
 				core_errors.ErrNotFound,
 			)
 		}

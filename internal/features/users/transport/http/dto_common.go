@@ -1,12 +1,16 @@
 package users_transport_http
 
-import "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
+import (
+	"uuid"
+
+	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
+)
 
 type UserDTOResponse struct {
-	ID          int64   `json:"id"`
-	Version     int64   `json:"version"`
-	FullName    string  `json:"full_name"`
-	PhoneNumber *string `json:"phone_number"`
+	ID          uuid.UUID `json:"id"`
+	Version     int64     `json:"version"`
+	FullName    string    `json:"full_name"`
+	PhoneNumber *string   `json:"phone_number"`
 }
 
 func userDTOFromDomain(user domain.User) UserDTOResponse {

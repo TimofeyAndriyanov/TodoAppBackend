@@ -1,0 +1,42 @@
+package tasks_transport_http
+
+import (
+	"time"
+	"uuid"
+
+	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
+)
+
+type TaskDTOResponse struct {
+	ID           uuid.UUID  `json:"id"`
+	Version      int64      `json:"version"`
+	Title        string     `json:"title"`
+	Description  *string    `json:"description"`
+	Completed    bool       `json:"completed"`
+	CreatedAt    time.Time  `json:"created_at"`
+	CompletedAt  *time.Time `json:"completed_at"`
+	AuthorUserId uuid.UUID  `json:"author_user_id"`
+}
+
+func taskDTOFromDomain(task domain.Task) TaskDTOResponse {
+	return TaskDTOResponse{
+		ID:           task.ID,
+		Version:      task.Version,
+		Title:        task.Title,
+		Description:  task.Description,
+		Completed:    task.Completed,
+		CreatedAt:    task.CreatedAt,
+		CompletedAt:  task.CompletedAt,
+		AuthorUserId: task.AuthorUserId,
+	}
+}
+
+func tasksDTOFromDomains(tasks []domain.Task) []TaskDTOResponse {
+	tasksDTO := make([]TaskDTOResponse, len(tasks))
+
+	for i, task := range tasks {
+		tasksDTO[i] = taskDTOFromDomain(task)
+	}
+
+	return tasksDTO
+}

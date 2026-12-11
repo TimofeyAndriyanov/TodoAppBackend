@@ -3,13 +3,14 @@ package users_service
 import (
 	"context"
 	"fmt"
+	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
 )
 
 func (s *UsersService) PatchUser(
 	ctx context.Context,
-	id int,
+	id uuid.UUID,
 	patch domain.UserPatch,
 ) (domain.User, error) {
 

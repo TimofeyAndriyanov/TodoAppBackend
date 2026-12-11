@@ -3,19 +3,21 @@ package domain
 import (
 	"fmt"
 	"regexp"
+	"uuid"
 
 	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
 )
 
 type User struct {
-	ID          int64
+	ID          uuid.UUID
 	Version     int64
 	FullName    string
 	PhoneNumber *string
 }
 
 func NewUser(
-	id, version int64,
+	id uuid.UUID,
+	version int64,
 	fullname string,
 	phoneNumber *string,
 ) User {

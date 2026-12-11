@@ -1,12 +1,16 @@
 package users_postgres_repository
 
-import "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
+import (
+	"uuid"
+
+	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
+)
 
 type UserModel struct {
-	ID          int64   `sql:"id"`
-	Version     int64   `sql:"version"`
-	FullName    string  `sql:"full_name"`
-	PhoneNumber *string `sql:"phone_number"`
+	ID          uuid.UUID `sql:"id"`
+	Version     int64     `sql:"version"`
+	FullName    string    `sql:"full_name"`
+	PhoneNumber *string   `sql:"phone_number"`
 }
 
 func userDomainsFromModels(users []UserModel) []domain.User {
