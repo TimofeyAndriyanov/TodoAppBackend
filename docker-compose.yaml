@@ -6,12 +6,13 @@ services:
     env_file:
       - ${PROJECT_ROOT}/.env
     environment:
+      - HTTP_ADDR=:5050
       - POSTGRES_HOST=todoapp-postgres
       - LOGGER_FOLDER=/app/out/logs
     volumes:
       - ${PROJECT_ROOT}/out/logs:/app/out/logs
     ports:
-      - "${HTTP_ADDR}:${HTTP_ADDR}"
+      - "127.0.0.1:5050:5050"
     restart: always
     
   todoapp-postgres:
@@ -23,7 +24,6 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
     volumes:
       - ${PROJECT_ROOT}/out/pgdata:/var/lib/postgresql
-    restart: always
 
   port-forwarder:
     image: alpine/socat:1.8.0.3

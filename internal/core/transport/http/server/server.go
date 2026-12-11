@@ -47,7 +47,7 @@ func (s *HTTPServer) Run(ctx context.Context) error {
 	mux := core_http_middleware.ChainMiddleware(s.mux, s.middleware...)
 
 	server := &http.Server{
-		Addr:    ":" + s.config.Addr,
+		Addr:    s.config.Addr,
 		Handler: mux,
 	}
 
