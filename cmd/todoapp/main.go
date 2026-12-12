@@ -23,8 +23,15 @@ import (
 	users_service "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/users/service"
 	users_transport_http "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/users/transport/http"
 	"go.uber.org/zap"
+
+	_ "github.com/TimofeyAndriyanov/TodoAppBackend/docs"
 )
 
+// @title       TodoApp
+// @version     1.0.0
+// @description TodoApp REST API
+// @host        localhost:5050
+// @BasePath    /api/v1
 func main() {
 	cfg := core_config.NewConfigMust()
 
@@ -90,12 +97,14 @@ func main() {
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
 		logger,
+		core_http_middleware.CORS(),
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
 		core_http_middleware.Trace(),
 		core_http_middleware.Painc(),
 	)
 	httpServer.RegisterAPIRouters(apiVersionRouter)
+	httpServer.RegisterSwagger()
 
 	if err := httpServer.Run(ctx); err != nil {
 		logger.Error("HTTP server run error", zap.Error(err))
