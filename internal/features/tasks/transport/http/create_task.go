@@ -11,9 +11,9 @@ import (
 )
 
 type CreateTaskRequestDTO struct {
-	Title        string    `json:"title" validate:"required,min=1,max=100"`
-	Description  *string   `json:"description" validate:"omitempty,min=1,max=1000"`
-	AuthorUserId uuid.UUID `json:"author_user_id" validate:"required"`
+	Title        string    `json:"title" validate:"required,min=1,max=100"         example:"Прочитать книгу"`
+	Description  *string   `json:"description" validate:"omitempty,min=1,max=1000" example:"Прочитать капитал Карла Маркса"`
+	AuthorUserId uuid.UUID `json:"author_user_id" validate:"required"              example:"e19f3c27-15f5-4295-a107-e8acd26e77d4"`
 }
 
 type CreateTaskResponseDTO TaskDTOResponse

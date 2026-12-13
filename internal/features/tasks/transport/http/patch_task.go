@@ -13,9 +13,9 @@ import (
 )
 
 type PatchTaskRequest struct {
-	Title       core_http_types.Nullable[string] `json:"title"       swaggertype:"string"`
-	Description core_http_types.Nullable[string] `json:"description" swaggertype:"string"`
-	Completed   core_http_types.Nullable[bool]   `json:"completed"   swaggertype:"bool"   example:"true"`
+	Title       core_http_types.Nullable[string] `json:"title"       swaggertype:"string"  example:"Прочитать книгу"`
+	Description core_http_types.Nullable[string] `json:"description" swaggertype:"string"  example:"Прочитать капитал Карла Маркса"`
+	Completed   core_http_types.Nullable[bool]   `json:"completed"   swaggertype:"boolean" example:"true"`
 }
 
 func (r *PatchTaskRequest) Validate() error {

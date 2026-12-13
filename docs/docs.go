@@ -602,17 +602,20 @@ const docTemplate = `{
             ],
             "properties": {
                 "author_user_id": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "e19f3c27-15f5-4295-a107-e8acd26e77d4"
                 },
                 "description": {
                     "type": "string",
                     "maxLength": 1000,
-                    "minLength": 1
+                    "minLength": 1,
+                    "example": "Прочитать капитал Карла Маркса"
                 },
                 "title": {
                     "type": "string",
                     "maxLength": 100,
-                    "minLength": 1
+                    "minLength": 1,
+                    "example": "Прочитать книгу"
                 }
             }
         },
@@ -675,7 +678,21 @@ const docTemplate = `{
             }
         },
         "internal_features_tasks_transport_http.PatchTaskRequest": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+                "completed": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "description": {
+                    "type": "string",
+                    "example": "Прочитать капитал Карла Маркса"
+                },
+                "title": {
+                    "type": "string",
+                    "example": "Прочитать книгу"
+                }
+            }
         },
         "internal_features_tasks_transport_http.PatchTaskResponse": {
             "type": "object",

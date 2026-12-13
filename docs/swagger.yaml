@@ -21,12 +21,15 @@ definitions:
   internal_features_tasks_transport_http.CreateTaskRequestDTO:
     properties:
       author_user_id:
+        example: e19f3c27-15f5-4295-a107-e8acd26e77d4
         type: string
       description:
+        example: Прочитать капитал Карла Маркса
         maxLength: 1000
         minLength: 1
         type: string
       title:
+        example: Прочитать книгу
         maxLength: 100
         minLength: 1
         type: string
@@ -73,6 +76,16 @@ definitions:
         type: integer
     type: object
   internal_features_tasks_transport_http.PatchTaskRequest:
+    properties:
+      completed:
+        example: true
+        type: boolean
+      description:
+        example: Прочитать капитал Карла Маркса
+        type: string
+      title:
+        example: Прочитать книгу
+        type: string
     type: object
   internal_features_tasks_transport_http.PatchTaskResponse:
     properties:

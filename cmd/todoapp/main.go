@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -94,10 +95,15 @@ func main() {
 	apiVersionRouter.RegisterRouters(tasksTransportHTTP.Routes()...)
 	apiVersionRouter.RegisterRouters(statisticsTransportHTTP.Routes()...)
 
+	origins := strings.Split(
+		os.Getenv("CORS_ALLOWED_ORIGINS"),
+		",",
+	)
+
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
 		logger,
-		core_http_middleware.CORS(),
+		core_http_middleware.CORS(origins),
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
 		core_http_middleware.Trace(),
