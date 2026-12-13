@@ -12,6 +12,19 @@ import (
 
 type GetTasksResponse []TaskDTOResponse
 
+// GetUsers     godoc
+// @Summary     Получить список задач
+// @Description Получить список всех задач с опциональной пагинацией и фильтрацией по пользователю
+// @Tags        tasks
+// @Accept      json
+// @Produce     json
+// @Param       limit query int false                         "Размер страницы с пользователями"
+// @Param       offset query int false                        "Смещение страницы с пользователями"
+// @Param       user_id query string false                    "id пользователя"
+// @Success     200 {object} GetTasksResponse                 "Задачи успешно получены"
+// @Failure     400 {object} core_http_response.ErrorResponse "Bad request"
+// @Failure     500 {object} core_http_response.ErrorResponse "Internal server error"
+// @Router      /tasks [get]
 func (h *TasksHTTPHandler) GetTasks(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
