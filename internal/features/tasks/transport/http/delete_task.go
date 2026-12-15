@@ -8,6 +8,18 @@ import (
 	core_http_response "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/response"
 )
 
+// DeleteTask   godoc
+// @Summary     Удалить задачу
+// @Description Удалить задачу из системы
+// @Tags        tasks
+// @Accept      json
+// @Produce     json
+// @Param       id path string true "ID удаляемой задачи"
+// @Success     204 "Задача успешно удалёна"
+// @Failure     400 {object} core_http_response.ErrorResponse "Bad request"
+// @Failure     404 {object} core_http_response.ErrorResponse "Not found"
+// @Failure     500 {object} core_http_response.ErrorResponse "Internal server error"
+// @Router      /tasks/{id} [delete]
 func (h *TasksHTTPHandler) DeleteTask(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)

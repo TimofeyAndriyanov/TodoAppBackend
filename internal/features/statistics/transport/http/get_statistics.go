@@ -19,6 +19,16 @@ type GetStatisticsResponse struct {
 	TasksAverageCompletionTime *string  `json:"tasks_average_completion_time"`
 }
 
+// GetStatistics godoc
+// @Summary      Получить статистику
+// @Description  Получить статистику по задачам с опциональной фильтрацией
+// @Tags         statistics
+// @Accept       json
+// @Produce      json
+// @Success      200 {object} GetStatisticsResponse            "Статистика успешно получена"
+// @Failure      400 {object} core_http_response.ErrorResponse "Bad request"
+// @Failure      500 {object} core_http_response.ErrorResponse "Internal server error"
+// @Router       /statistics [get]
 func (h *StatisticsHTTPHandler) GetStatistics(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
