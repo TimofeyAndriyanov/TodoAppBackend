@@ -23,6 +23,9 @@ import (
 	users_postgres_repository "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/users/repository/postgres"
 	users_service "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/users/service"
 	users_transport_http "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/users/transport/http"
+	web_fs_repository "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/web/repository/file_system"
+	web_service "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/web/service"
+	web_transport_http "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/web/transport/http"
 	"go.uber.org/zap"
 
 	_ "github.com/TimofeyAndriyanov/TodoAppBackend/docs"
@@ -88,6 +91,12 @@ func main() {
 
 	statisticsTransportHTTP := statistics_transport_http.NewStatisticsHTTPHandler(statisticsService)
 
+	logger.Debug("initiazling feature", zap.String("feature", "web"))
+
+	webRepo := web_fs_repository.NewWebRepository()
+	webService := web_service.NewWebService(webRepo)
+	webTransport := web_transport_http.NewWebHTTPHandler(webService)
+
 	logger.Debug("initiazling HTTP server")
 
 	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
@@ -110,6 +119,7 @@ func main() {
 		core_http_middleware.Painc(),
 	)
 	httpServer.RegisterAPIRouters(apiVersionRouter)
+	httpServer.RegisterRouters(webTransport.Routes()...)
 	httpServer.RegisterSwagger()
 
 	if err := httpServer.Run(ctx); err != nil {
