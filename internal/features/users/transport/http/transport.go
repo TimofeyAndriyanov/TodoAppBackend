@@ -6,6 +6,7 @@ import (
 	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
+	core_http_middleware "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/middleware"
 	core_http_server "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/server"
 )
 
@@ -55,26 +56,41 @@ func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 			Method:  http.MethodPost,
 			Path:    "/users",
 			Handler: h.CreateUser,
+			Middleware: []core_http_middleware.Middleware{
+				core_http_middleware.JsonMiddleware(),
+			},
 		},
 		{
 			Method:  http.MethodGet,
 			Path:    "/users",
 			Handler: h.GetUsers,
+			Middleware: []core_http_middleware.Middleware{
+				core_http_middleware.JsonMiddleware(),
+			},
 		},
 		{
 			Method:  http.MethodGet,
 			Path:    "/users/{id}",
 			Handler: h.GetUser,
+			Middleware: []core_http_middleware.Middleware{
+				core_http_middleware.JsonMiddleware(),
+			},
 		},
 		{
 			Method:  http.MethodPatch,
 			Path:    "/users/{id}",
 			Handler: h.PatchUser,
+			Middleware: []core_http_middleware.Middleware{
+				core_http_middleware.JsonMiddleware(),
+			},
 		},
 		{
 			Method:  http.MethodDelete,
 			Path:    "/users/{id}",
 			Handler: h.DeleteUser,
+			Middleware: []core_http_middleware.Middleware{
+				core_http_middleware.JsonMiddleware(),
+			},
 		},
 	}
 }

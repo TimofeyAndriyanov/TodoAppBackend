@@ -40,6 +40,16 @@ func CORS(allowedOriginsList []string) Middleware {
 	}
 }
 
+func JsonMiddleware() Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
 func RequestID() Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -47,7 +57,6 @@ func RequestID() Middleware {
 
 			r.Header.Set(RequestIDHeader, requestID)
 			w.Header().Set(RequestIDHeader, requestID)
-			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 
 			next.ServeHTTP(w, r)
 		})
