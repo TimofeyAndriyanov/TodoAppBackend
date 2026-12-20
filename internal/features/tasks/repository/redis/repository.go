@@ -4,114 +4,107 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
-	core_errors "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/errors"
+	core_logger "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/logger"
 	core_redis_pool "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/repository/redis/pool"
+	"go.uber.org/zap"
 )
 
 type TasksRepository interface {
 	GetTaskFromCache(
 		ctx context.Context,
 		id uuid.UUID,
-	) (domain.Task, error)
+	) (domain.Task, bool)
 
 	GetTasksFromCache(
 		ctx context.Context,
 		limit, offset *int,
 		userID uuid.UUID,
-	) ([]domain.Task, error)
+	) ([]domain.Task, bool)
 
 	CacheTask(
 		ctx context.Context,
 		task domain.Task,
-	) error
+	)
 
 	InvalidateTasks(
 		ctx context.Context,
 		userID, taskID uuid.UUID,
-	) error
+	)
 }
 
 type repository struct {
-	pool core_redis_pool.Pool
+	pool   core_redis_pool.Pool
+	logger *core_logger.Logger
 }
 
-func NewTasksRepository(pool core_redis_pool.Pool) TasksRepository {
+func NewTasksRepository(
+	pool core_redis_pool.Pool,
+	logger *core_logger.Logger,
+) TasksRepository {
 	return &repository{
-		pool: pool,
+		pool:   pool,
+		logger: logger,
 	}
 }
 
 func (r *repository) GetTaskFromCache(
 	ctx context.Context,
 	id uuid.UUID,
-) (domain.Task, error) {
+) (domain.Task, bool) {
 	value, err := r.pool.Get(ctx, taskKey(id)).Result()
 	if err != nil {
 		if errors.Is(err, core_redis_pool.NotFound) {
-			return domain.Task{}, fmt.Errorf(
-				"task not found in cache: %w",
-				core_errors.ErrNotFound,
-			)
+			r.logger.Warn("task not found in cache", zap.Error(err))
 		}
 
-		return domain.Task{}, fmt.Errorf(
-			"failed to get task from cache: %w",
-			err,
-		)
+		return domain.Task{}, false
 	}
 
 	var model TaskModel
 
 	if err := json.Unmarshal([]byte(value), &model); err != nil {
-		return domain.Task{}, fmt.Errorf(
-			"failed to unmarshal task: %w",
-			err,
-		)
+		r.logger.Warn("failed to unmarshal task", zap.Error(err))
+		return domain.Task{}, false
 	}
 
-	return taskDomainFromModel(model), nil
+	return taskDomainFromModel(model), true
 }
 
 func (r *repository) GetTasksFromCache(
 	ctx context.Context,
 	limit, offset *int,
 	userID uuid.UUID,
-) ([]domain.Task, error) {
+) ([]domain.Task, bool) {
 	key := taskKey(userID)
 	field := tasksListField(limit, offset)
 
 	value, err := r.pool.HGet(ctx, key, field).Result()
 	if err != nil {
-		return []domain.Task{}, fmt.Errorf(
-			"failed to get tasks from cache: %w",
-			err,
-		)
+		r.logger.Warn("failed to get tasks from cache", zap.Error(err))
+		return []domain.Task{}, false
 	}
 
 	var tasksModels []TaskModel
 
 	if err := json.Unmarshal([]byte(value), &tasksModels); err != nil {
-		return []domain.Task{}, fmt.Errorf(
-			"failed to unmarshal cached tasks: %w",
-			err,
-		)
+		r.logger.Warn("failed to unmarshal cached tasks", zap.Error(err))
+		return []domain.Task{}, false
 	}
 
-	return taskDomainsFromModels(tasksModels), nil
+	return taskDomainsFromModels(tasksModels), true
 }
 
 func (r *repository) CacheTask(
 	ctx context.Context,
 	task domain.Task,
-) error {
+) {
 	model := taskModelFromDomain(task)
 	bytes, err := json.Marshal(model)
 	if err != nil {
-		return fmt.Errorf("failed to marshal task: %w", err)
+		r.logger.Warn("failed to marshal task", zap.Error(err))
 	}
 
 	if err := r.pool.Set(
@@ -120,24 +113,20 @@ func (r *repository) CacheTask(
 		bytes,
 		r.pool.TTL(),
 	).Err(); err != nil {
-		return fmt.Errorf("failed to cache task: %w", err)
+		r.logger.Warn("failed to cache task", zap.Error(err))
 	}
-
-	return nil
 }
 
 func (r *repository) InvalidateTasks(
 	ctx context.Context,
 	userID, taskID uuid.UUID,
-) error {
+) {
 	keys := []string{taskKey(uuid.Nil()), taskKey(userID)}
 	if taskID != uuid.Nil() {
 		keys = append(keys, taskKey(taskID))
 	}
 
 	if err := r.pool.Del(ctx, keys...).Err(); err != nil {
-		return fmt.Errorf("failed to delete task from cache: %w", err)
+		r.logger.Warn("failed to delete task from cache", zap.Error(err))
 	}
-
-	return nil
 }

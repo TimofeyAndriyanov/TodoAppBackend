@@ -97,6 +97,9 @@ swagger-gen:
 help:
 	@echo "Доступные цели:"
 	@echo "  run              - Локальный запуск                           "
+	@echo "  service-init     - Запустить в docker контейнере              "
+	@echo "  service-deploy   - Запустить в docker контейнере              "
+	@echo "  service-undeploy   - Запустить в docker контейнере              "
 	@echo "  todoapp-deploy   - Запустить в docker контейнере              "
 	@echo "  todoapp-undeploy - Остановить docker контейнер                "
 	@echo "  env-up           - Запустить окружение                        "

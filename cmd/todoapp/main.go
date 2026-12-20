@@ -91,8 +91,8 @@ func main() {
 
 	defer redisPool.Close()
 
-	tasksRedis := tasks_redis_repository.NewTasksRepository(redisPool)
-	tasksDecorator := tasks_decorator_repository.NewCachedRepository(tasksRedis, tasksPostgres)
+	tasksRedis := tasks_redis_repository.NewTasksRepository(redisPool, logger)
+	tasksDecorator := tasks_decorator_repository.NewCachedRepository(tasksRedis, tasksPostgres, logger)
 
 	tasksService := tasks_service.NewTasksService(tasksDecorator)
 
