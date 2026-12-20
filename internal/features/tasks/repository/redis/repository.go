@@ -20,7 +20,7 @@ type TasksRepository interface {
 
 	GetTasksFromCache(
 		ctx context.Context,
-		limit, offset int64,
+		limit, offset *int,
 		userID uuid.UUID,
 	) ([]domain.Task, error)
 
@@ -32,7 +32,7 @@ type TasksRepository interface {
 	InvalidateTasks(
 		ctx context.Context,
 		userID, taskID uuid.UUID,
-	)
+	) error
 }
 
 type repository struct {
@@ -78,7 +78,7 @@ func (r *repository) GetTaskFromCache(
 
 func (r *repository) GetTasksFromCache(
 	ctx context.Context,
-	limit, offset int64,
+	limit, offset *int,
 	userID uuid.UUID,
 ) ([]domain.Task, error) {
 	key := taskKey(userID)
@@ -86,13 +86,19 @@ func (r *repository) GetTasksFromCache(
 
 	value, err := r.pool.HGet(ctx, key, field).Result()
 	if err != nil {
-		return []domain.Task{}, fmt.Errorf("failed to get tasks from cache: %w", err)
+		return []domain.Task{}, fmt.Errorf(
+			"failed to get tasks from cache: %w",
+			err,
+		)
 	}
 
 	var tasksModels []TaskModel
 
 	if err := json.Unmarshal([]byte(value), &tasksModels); err != nil {
-		return []domain.Task{}, fmt.Errorf("failed to unmarshal cached tasks: %w", err)
+		return []domain.Task{}, fmt.Errorf(
+			"failed to unmarshal cached tasks: %w",
+			err,
+		)
 	}
 
 	return taskDomainsFromModels(tasksModels), nil
@@ -123,10 +129,15 @@ func (r *repository) CacheTask(
 func (r *repository) InvalidateTasks(
 	ctx context.Context,
 	userID, taskID uuid.UUID,
-) {
+) error {
 	keys := []string{taskKey(uuid.Nil()), taskKey(userID)}
 	if taskID != uuid.Nil() {
 		keys = append(keys, taskKey(taskID))
 	}
-	r.pool.Del(ctx, keys...)
+
+	if err := r.pool.Del(ctx, keys...).Err(); err != nil {
+		return fmt.Errorf("failed to delete task from cache: %w", err)
+	}
+
+	return nil
 }

@@ -35,7 +35,6 @@ env-up:
 env-down:
 	@docker compose down todoapp-postgres port-forwarder
 
-
 env-cleanup:
 	@read -p "Очистить PostgreSQL volume? Опасность утери данных. [y/N]: " ans; \
 	if [ "$$ans" = "y" ]; then \
@@ -98,8 +97,8 @@ swagger-gen:
 help:
 	@echo "Доступные цели:"
 	@echo "  run              - Локальный запуск                           "
-	@echo "  deploy           - Запустить в docker контейнере              "
-	@echo "  undeploy         - Остановить docker контейнер                "
+	@echo "  todoapp-deploy   - Запустить в docker контейнере              "
+	@echo "  todoapp-undeploy - Остановить docker контейнер                "
 	@echo "  env-up           - Запустить окружение                        "
 	@echo "  env-down         - Остановить окружение                       "
 	@echo "  env-cleanup      - Удалить данные окружения                   "

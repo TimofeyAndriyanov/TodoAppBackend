@@ -12,6 +12,6 @@ func taskKey(id uuid.UUID) string {
 	return "tasks:" + id.String()
 }
 
-func tasksListField(limit, offset int64) string {
+func tasksListField(limit, offset *int) string {
 	return fmt.Sprintf("%d:%d", limit, offset)
 }

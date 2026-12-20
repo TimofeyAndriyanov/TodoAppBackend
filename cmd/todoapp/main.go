@@ -12,12 +12,15 @@ import (
 	core_config "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/config"
 	core_logger "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/logger"
 	core_pgx_pool "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/repository/postgres/pool/pgx"
+	core_goredis_pool "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/repository/redis/pool/goredis"
 	core_http_middleware "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/middleware"
 	core_http_server "github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/transport/http/server"
 	statistics_postgres_repository "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/statistics/repository/postgres"
 	statistics_service "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/statistics/service"
 	statistics_transport_http "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/statistics/transport/http"
+	tasks_decorator_repository "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/tasks/repository/decorator"
 	tasks_postgres_repository "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/tasks/repository/postgres"
+	tasks_redis_repository "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/tasks/repository/redis"
 	tasks_service "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/tasks/service"
 	tasks_transport_http "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/tasks/transport/http"
 	users_postgres_repository "github.com/TimofeyAndriyanov/TodoAppBackend/internal/features/users/repository/postgres"
@@ -56,7 +59,7 @@ func main() {
 	logger.Debug("application time zone", zap.Any("zone", time.Local))
 
 	logger.Debug("initiazling postgres connection pool")
-	pool, err := core_pgx_pool.NewPool(
+	postgresPool, err := core_pgx_pool.NewPool(
 		ctx,
 		core_pgx_pool.NewConfigMust(),
 	)
@@ -65,25 +68,39 @@ func main() {
 		logger.Fatal("failed to init postgres connection pool", zap.Error(err))
 	}
 
-	defer pool.Close()
+	defer postgresPool.Close()
 
 	logger.Debug("initiazling feature", zap.String("feature", "users"))
 
-	usersPostgres := users_postgres_repository.NewUsersRepository(pool)
+	usersPostgres := users_postgres_repository.NewUsersRepository(postgresPool)
 	usersService := users_service.NewUsersService(usersPostgres)
 
 	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(usersService)
 
 	logger.Debug("initiazling feature", zap.String("feature", "tasks"))
 
-	tasksPostgres := tasks_postgres_repository.NewTasksRepository(pool)
-	tasksService := tasks_service.NewTasksService(tasksPostgres)
+	tasksPostgres := tasks_postgres_repository.NewTasksRepository(postgresPool)
+
+	redisPool, err := core_goredis_pool.NewPool(
+		ctx,
+		core_goredis_pool.NewConfigMust(),
+	)
+	if err != nil {
+		logger.Fatal("failed to init redis connection pool", zap.Error(err))
+	}
+
+	defer redisPool.Close()
+
+	tasksRedis := tasks_redis_repository.NewTasksRepository(redisPool)
+	tasksDecorator := tasks_decorator_repository.NewCachedRepository(tasksRedis, tasksPostgres)
+
+	tasksService := tasks_service.NewTasksService(tasksDecorator)
 
 	tasksTransportHTTP := tasks_transport_http.NewTasksHTTPHandler(tasksService)
 
 	logger.Debug("initiazling feature", zap.String("feature", "statistics"))
 
-	statisticsPostgres := statistics_postgres_repository.NewStatisticsRepository(pool)
+	statisticsPostgres := statistics_postgres_repository.NewStatisticsRepository(postgresPool)
 	statisticsService := statistics_service.NewStatisticsService(statisticsPostgres)
 
 	statisticsTransportHTTP := statistics_transport_http.NewStatisticsHTTPHandler(statisticsService)
