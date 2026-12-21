@@ -2,6 +2,7 @@ package tasks_redis_repository
 
 import (
 	"fmt"
+	"strconv"
 	"uuid"
 )
 
@@ -13,5 +14,20 @@ func taskKey(id uuid.UUID) string {
 }
 
 func tasksListField(limit, offset *int) string {
-	return fmt.Sprintf("%d:%d", limit, offset)
+	var limitStr string
+	var offsetStr string
+
+	if limit == nil {
+		limitStr = "nil"
+	} else {
+		limitStr = strconv.Itoa(*limit)
+	}
+
+	if offset == nil {
+		offsetStr = "nil"
+	} else {
+		offsetStr = strconv.Itoa(*offset)
+	}
+
+	return fmt.Sprintf("%s:%s", limitStr, offsetStr)
 }

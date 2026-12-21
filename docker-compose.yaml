@@ -40,12 +40,23 @@ services:
       - ${PROJECT_ROOT}/out/redis_data:/data
     restart: always
 
-  port-forwarder:
+  postgres-forwarder:
     image: alpine/socat:1.8.0.3
-    container_name: todoapp-env-port-forwarder
-    command: tcp-listen:${POSTGRES_PORT},fork,reuseaddr tcp-connect:todoapp-postgres:${POSTGRES_PORT}
+    container_name: todoapp-env-postgres-forwarder
+    command:
+      - TCP-LISTEN:${POSTGRES_PORT},fork,reuseaddr
+      - TCP:todoapp-postgres:${POSTGRES_PORT}
     ports:
       - "127.0.0.1:${POSTGRES_PORT}:${POSTGRES_PORT}"
+  
+  redis-forwarder:
+    image: alpine/socat:1.8.0.3
+    container_name: todoapp-env-redis-forwarder
+    command:
+      - TCP-LISTEN:${REDIS_PORT},fork,reuseaddr
+      - TCP:todoapp-redis:${REDIS_PORT}
+    ports:
+      - "127.0.0.1:${REDIS_PORT}:${REDIS_PORT}"
 
   todoapp-postgres-migrate:
     image: migrate/migrate:v4.20.1

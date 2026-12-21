@@ -54,7 +54,7 @@ func (r *repository) GetTaskFromCache(
 	ctx context.Context,
 	id uuid.UUID,
 ) (domain.Task, bool) {
-	value, err := r.pool.Get(ctx, taskKey(id)).Result()
+	value, err := r.pool.Get(ctx, taskKey(id)).Bytes()
 	if err != nil {
 		if errors.Is(err, core_redis_pool.NotFound) {
 			r.logger.Warn("task not found in cache", zap.Error(err))
@@ -65,7 +65,7 @@ func (r *repository) GetTaskFromCache(
 
 	var model TaskModel
 
-	if err := json.Unmarshal([]byte(value), &model); err != nil {
+	if err := json.Unmarshal(value, &model); err != nil {
 		r.logger.Warn("failed to unmarshal task", zap.Error(err))
 		return domain.Task{}, false
 	}
@@ -81,7 +81,7 @@ func (r *repository) GetTasksFromCache(
 	key := taskKey(userID)
 	field := tasksListField(limit, offset)
 
-	value, err := r.pool.HGet(ctx, key, field).Result()
+	value, err := r.pool.HGet(ctx, key, field).Bytes()
 	if err != nil {
 		r.logger.Warn("failed to get tasks from cache", zap.Error(err))
 		return []domain.Task{}, false
@@ -89,7 +89,7 @@ func (r *repository) GetTasksFromCache(
 
 	var tasksModels []TaskModel
 
-	if err := json.Unmarshal([]byte(value), &tasksModels); err != nil {
+	if err := json.Unmarshal(value, &tasksModels); err != nil {
 		r.logger.Warn("failed to unmarshal cached tasks", zap.Error(err))
 		return []domain.Task{}, false
 	}
