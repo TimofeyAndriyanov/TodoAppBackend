@@ -3,7 +3,6 @@ package tasks_redis_repository
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"uuid"
 
 	"github.com/TimofeyAndriyanov/TodoAppBackend/internal/core/domain"
@@ -27,6 +26,13 @@ type TasksRepository interface {
 	CacheTask(
 		ctx context.Context,
 		task domain.Task,
+	)
+
+	CacheTasks(
+		ctx context.Context,
+		limit, offset *int,
+		userID uuid.UUID,
+		tasks []domain.Task,
 	)
 
 	InvalidateTasks(
@@ -56,10 +62,6 @@ func (r *repository) GetTaskFromCache(
 ) (domain.Task, bool) {
 	value, err := r.pool.Get(ctx, taskKey(id)).Bytes()
 	if err != nil {
-		if errors.Is(err, core_redis_pool.NotFound) {
-			r.logger.Warn("task not found in cache", zap.Error(err))
-		}
-
 		return domain.Task{}, false
 	}
 
@@ -83,7 +85,6 @@ func (r *repository) GetTasksFromCache(
 
 	value, err := r.pool.HGet(ctx, key, field).Bytes()
 	if err != nil {
-		r.logger.Warn("failed to get tasks from cache", zap.Error(err))
 		return []domain.Task{}, false
 	}
 
@@ -115,6 +116,28 @@ func (r *repository) CacheTask(
 	).Err(); err != nil {
 		r.logger.Warn("failed to cache task", zap.Error(err))
 	}
+}
+
+func (r *repository) CacheTasks(
+	ctx context.Context,
+	limit, offset *int,
+	userID uuid.UUID,
+	tasks []domain.Task,
+) {
+	models := taskModelsFromDomains(tasks)
+	bytes, err := json.Marshal(models)
+	if err != nil {
+		r.logger.Warn("failed to marshal tasks", zap.Error(err))
+	}
+
+	r.pool.HSet(
+		ctx,
+		"",
+		bytes,
+	).Err()
+
+	//key := taskKey(userID)
+	//field := tasksListField(limit, offset)
 }
 
 func (r *repository) InvalidateTasks(

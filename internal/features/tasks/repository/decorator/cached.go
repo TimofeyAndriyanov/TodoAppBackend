@@ -104,7 +104,7 @@ func (r *CachedRepository) PatchTask(
 ) (domain.Task, error) {
 	task, err := r.postgres.PatchTask(ctx, id, task)
 	if err != nil {
-		return domain.Task{}, nil
+		return domain.Task{}, err
 	}
 
 	r.redis.InvalidateTasks(ctx, uuid.Nil(), id)

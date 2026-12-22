@@ -8,13 +8,14 @@ services:
     environment:
       - HTTP_ADDR=:5050
       - POSTGRES_HOST=todoapp-postgres
+      - POSTGRES_HOST=todoapp-redis
       - LOGGER_FOLDER=/app/out/logs
     volumes:
       - ${PROJECT_ROOT}/out/logs:/app/out/logs
     ports:
       - "5050:5050"
     restart: always
-    
+  
   todoapp-postgres:
     image: postgres:18.7-alpine
     container_name: todoapp-env-postgres

@@ -40,7 +40,6 @@ type Pool interface {
 }
 
 type StringCmd interface {
-	Result() (string, error)
 	Bytes() ([]byte, error)
 }
 

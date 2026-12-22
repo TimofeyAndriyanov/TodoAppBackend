@@ -44,6 +44,16 @@ func taskModelFromDomain(task domain.Task) TaskModel {
 	}
 }
 
+func taskModelsFromDomains(tasks []domain.Task) []TaskModel {
+	tasksModels := make([]TaskModel, len(tasks))
+
+	for i, task := range tasks {
+		tasksModels[i] = taskModelFromDomain(task)
+	}
+
+	return tasksModels
+}
+
 func taskDomainsFromModels(tasks []TaskModel) []domain.Task {
 	tasksDomains := make([]domain.Task, len(tasks))
 

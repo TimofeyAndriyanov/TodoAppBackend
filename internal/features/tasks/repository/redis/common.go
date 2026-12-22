@@ -8,9 +8,9 @@ import (
 
 func taskKey(id uuid.UUID) string {
 	if id == uuid.Nil() {
-		return "tasks:all"
+		return "task:all"
 	}
-	return "tasks:" + id.String()
+	return "task:" + id.String()
 }
 
 func tasksListField(limit, offset *int) string {

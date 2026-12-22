@@ -36,7 +36,7 @@ func (p *Pool) Get(
 	key string,
 ) core_redis_pool.StringCmd {
 	cmd := p.Client.Get(ctx, key)
-	return goredisStringCmd{cmd}
+	return &goredisStringCmd{cmd}
 }
 
 func (p *Pool) Set(
@@ -46,7 +46,7 @@ func (p *Pool) Set(
 	ttl time.Duration,
 ) core_redis_pool.StatusCmd {
 	cmd := p.Client.Set(ctx, key, value, ttl)
-	return goredisStatusCmd{cmd}
+	return &goredisStatusCmd{cmd}
 }
 
 func (p *Pool) Del(
@@ -54,7 +54,7 @@ func (p *Pool) Del(
 	keys ...string,
 ) core_redis_pool.IntCmd {
 	cmd := p.Client.Del(ctx, keys...)
-	return goredisIntCmd{cmd}
+	return &goredisIntCmd{cmd}
 }
 
 func (p *Pool) HGet(
@@ -63,7 +63,7 @@ func (p *Pool) HGet(
 	field string,
 ) core_redis_pool.StringCmd {
 	cmd := p.Client.HGet(ctx, key, field)
-	return goredisStringCmd{cmd}
+	return &goredisStringCmd{cmd}
 }
 
 func (p *Pool) HSet(
@@ -72,7 +72,7 @@ func (p *Pool) HSet(
 	values ...any,
 ) core_redis_pool.IntCmd {
 	cmd := p.Client.HSet(ctx, key, values...)
-	return goredisIntCmd{cmd}
+	return &goredisIntCmd{cmd}
 }
 
 func (p *Pool) TTL() time.Duration {
