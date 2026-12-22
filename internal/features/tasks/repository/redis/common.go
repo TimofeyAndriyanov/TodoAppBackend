@@ -7,8 +7,12 @@ import (
 )
 
 func taskKey(id uuid.UUID) string {
+	return "task:" + id.String()
+}
+
+func tasksKey(id uuid.UUID) string {
 	if id == uuid.Nil() {
-		return "task:all"
+		return "tasks:all"
 	}
 	return "task:" + id.String()
 }
