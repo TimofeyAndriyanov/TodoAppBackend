@@ -39,13 +39,14 @@ func (r *CachedRepository) CreateTask(
 	}
 
 	r.redis.CacheTask(ctx, task)
+	r.redis.InvalidateTasks(ctx, task.AuthorUserId, uuid.Nil())
 
 	return task, nil
 }
 
 func (r *CachedRepository) GetTasks(
 	ctx context.Context,
-	userId uuid.UUID,
+	userId *uuid.UUID,
 	limit, offset *int,
 ) ([]domain.Task, error) {
 	if tasks, ok := r.redis.GetTasksFromCache(ctx, limit, offset, userId); ok {
@@ -95,11 +96,11 @@ func (r *CachedRepository) DeleteTask(
 		return err
 	}
 
-	r.redis.InvalidateTasks(ctx, task.AuthorUserId, id)
-
 	if err := r.postgres.DeleteTask(ctx, id); err != nil {
 		return err
 	}
+
+	r.redis.InvalidateTasks(ctx, task.AuthorUserId, id)
 
 	return nil
 }

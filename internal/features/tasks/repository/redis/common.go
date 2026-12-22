@@ -10,8 +10,8 @@ func taskKey(id uuid.UUID) string {
 	return "task:" + id.String()
 }
 
-func tasksKey(id uuid.UUID) string {
-	if id == uuid.Nil() {
+func tasksKey(id *uuid.UUID) string {
+	if id == nil {
 		return "tasks:all"
 	}
 	return "tasks:" + id.String()

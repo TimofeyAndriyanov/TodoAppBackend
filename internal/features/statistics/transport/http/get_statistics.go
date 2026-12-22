@@ -73,7 +73,7 @@ func toDTOFromDomain(statistics domain.Statistics) GetStatisticsResponse {
 	}
 }
 
-func getUserIdLimitOffsetQueryParams(r *http.Request) (uuid.UUID, *time.Time, *time.Time, error) {
+func getUserIdLimitOffsetQueryParams(r *http.Request) (*uuid.UUID, *time.Time, *time.Time, error) {
 	const (
 		userIdQueryParamKey = "user_id"
 		fromQueryParamKey   = "from"
@@ -83,19 +83,19 @@ func getUserIdLimitOffsetQueryParams(r *http.Request) (uuid.UUID, *time.Time, *t
 	userId, err := core_http_request.GetUuidQueryParam(r, userIdQueryParamKey)
 
 	if err != nil {
-		return uuid.Nil(), nil, nil, fmt.Errorf("get 'user_id' query param: %w", err)
+		return nil, nil, nil, fmt.Errorf("get 'user_id' query param: %w", err)
 	}
 
 	from, err := core_http_request.GetDateQueryParam(r, fromQueryParamKey)
 
 	if err != nil {
-		return uuid.Nil(), nil, nil, fmt.Errorf("get 'from' query param: %w", err)
+		return nil, nil, nil, fmt.Errorf("get 'from' query param: %w", err)
 	}
 
 	to, err := core_http_request.GetDateQueryParam(r, toQueryParamKey)
 
 	if err != nil {
-		return uuid.Nil(), nil, nil, fmt.Errorf("get 'to' query param: %w", err)
+		return nil, nil, nil, fmt.Errorf("get 'to' query param: %w", err)
 	}
 
 	return userId, from, to, nil

@@ -55,7 +55,7 @@ func (h *TasksHTTPHandler) GetTasks(rw http.ResponseWriter, r *http.Request) {
 	)
 }
 
-func getUserIdLimitOffsetQueryParams(r *http.Request) (uuid.UUID, *int, *int, error) {
+func getUserIdLimitOffsetQueryParams(r *http.Request) (*uuid.UUID, *int, *int, error) {
 	const (
 		userIdQueryParamKey = "user_id"
 		limitQueryParamKey  = "limit"
@@ -65,19 +65,19 @@ func getUserIdLimitOffsetQueryParams(r *http.Request) (uuid.UUID, *int, *int, er
 	userId, err := core_http_request.GetUuidQueryParam(r, userIdQueryParamKey)
 
 	if err != nil {
-		return uuid.Nil(), nil, nil, fmt.Errorf("get 'user_id' query param: %w", err)
+		return nil, nil, nil, fmt.Errorf("get 'user_id' query param: %w", err)
 	}
 
 	limit, err := core_http_request.GetIntQueryParam(r, limitQueryParamKey)
 
 	if err != nil {
-		return uuid.Nil(), nil, nil, fmt.Errorf("get 'limit' query param: %w", err)
+		return nil, nil, nil, fmt.Errorf("get 'limit' query param: %w", err)
 	}
 
 	offset, err := core_http_request.GetIntQueryParam(r, offsetQueryParamKey)
 
 	if err != nil {
-		return uuid.Nil(), nil, nil, fmt.Errorf("get 'offset' query param: %w", err)
+		return nil, nil, nil, fmt.Errorf("get 'offset' query param: %w", err)
 	}
 
 	return userId, limit, offset, nil

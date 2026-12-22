@@ -10,7 +10,7 @@ import (
 
 func (r *tasksRepository) GetTasks(
 	ctx context.Context,
-	userId uuid.UUID,
+	userId *uuid.UUID,
 	limit, offset *int,
 ) ([]domain.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
@@ -22,7 +22,7 @@ func (r *tasksRepository) GetTasks(
 
 	args := []any{limit, offset}
 
-	if userId != uuid.Nil() {
+	if userId != nil {
 		query = fmt.Sprintf(query, "WHERE author_user_id=$3")
 		args = append(args, userId)
 	} else {

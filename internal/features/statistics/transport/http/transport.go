@@ -17,7 +17,7 @@ type StatisticsHTTPHandler struct {
 type StatisticsService interface {
 	GetStatistics(
 		ctx context.Context,
-		userId uuid.UUID,
+		userId *uuid.UUID,
 		from,
 		to *time.Time,
 	) (domain.Statistics, error)

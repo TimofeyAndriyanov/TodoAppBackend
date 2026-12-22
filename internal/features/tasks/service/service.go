@@ -15,7 +15,7 @@ type TasksRepository interface {
 
 	GetTasks(
 		ctx context.Context,
-		userId uuid.UUID,
+		userId *uuid.UUID,
 		limit, offset *int,
 	) ([]domain.Task, error)
 

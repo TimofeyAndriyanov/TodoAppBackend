@@ -11,7 +11,7 @@ import (
 type StatisticsRepository interface {
 	GetTasks(
 		ctx context.Context,
-		userId uuid.UUID,
+		userId *uuid.UUID,
 		from,
 		to *time.Time,
 	) ([]domain.Task, error)

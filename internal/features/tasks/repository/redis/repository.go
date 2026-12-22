@@ -21,7 +21,7 @@ type TasksRepository interface {
 	GetTasksFromCache(
 		ctx context.Context,
 		limit, offset *int,
-		userID uuid.UUID,
+		userID *uuid.UUID,
 	) ([]domain.Task, bool)
 
 	CacheTask(
@@ -32,7 +32,7 @@ type TasksRepository interface {
 	CacheTasks(
 		ctx context.Context,
 		limit, offset *int,
-		userID uuid.UUID,
+		userID *uuid.UUID,
 		tasks []domain.Task,
 	)
 
@@ -83,7 +83,7 @@ func (r *repository) GetTaskFromCache(
 func (r *repository) GetTasksFromCache(
 	ctx context.Context,
 	limit, offset *int,
-	userID uuid.UUID,
+	userID *uuid.UUID,
 ) ([]domain.Task, bool) {
 	key := tasksKey(userID)
 	field := tasksListField(limit, offset)
@@ -131,7 +131,7 @@ func (r *repository) CacheTask(
 func (r *repository) CacheTasks(
 	ctx context.Context,
 	limit, offset *int,
-	userID uuid.UUID,
+	userID *uuid.UUID,
 	tasks []domain.Task,
 ) {
 	models := taskModelsFromDomains(tasks)
@@ -158,7 +158,7 @@ func (r *repository) InvalidateTasks(
 	ctx context.Context,
 	userID, taskID uuid.UUID,
 ) {
-	keys := []string{tasksKey(uuid.Nil()), tasksKey(userID)}
+	keys := []string{tasksKey(nil), tasksKey(&userID)}
 	if taskID != uuid.Nil() {
 		keys = append(keys, taskKey(taskID))
 	}
