@@ -14,7 +14,7 @@ func tasksKey(id uuid.UUID) string {
 	if id == uuid.Nil() {
 		return "tasks:all"
 	}
-	return "task:" + id.String()
+	return "tasks:" + id.String()
 }
 
 func tasksListField(limit, offset *int) string {

@@ -114,7 +114,8 @@ func (r *CachedRepository) PatchTask(
 		return domain.Task{}, err
 	}
 
-	r.redis.InvalidateTasks(ctx, uuid.Nil(), id)
+	r.redis.CacheTask(ctx, task)
+	r.redis.InvalidateTasks(ctx, task.AuthorUserId, uuid.Nil())
 
 	return task, nil
 }

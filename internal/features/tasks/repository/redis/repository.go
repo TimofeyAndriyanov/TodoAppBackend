@@ -85,7 +85,7 @@ func (r *repository) GetTasksFromCache(
 	limit, offset *int,
 	userID uuid.UUID,
 ) ([]domain.Task, bool) {
-	key := taskKey(userID)
+	key := tasksKey(userID)
 	field := tasksListField(limit, offset)
 
 	value, err := r.pool.HGet(ctx, key, field).Bytes()
@@ -115,6 +115,7 @@ func (r *repository) CacheTask(
 	bytes, err := json.Marshal(model)
 	if err != nil {
 		r.logger.Warn("failed to marshal task", zap.Error(err))
+		return
 	}
 
 	if err := r.pool.Set(
@@ -137,6 +138,7 @@ func (r *repository) CacheTasks(
 	bytes, err := json.Marshal(models)
 	if err != nil {
 		r.logger.Warn("failed to marshal tasks", zap.Error(err))
+		return
 	}
 
 	key := tasksKey(userID)
@@ -156,7 +158,7 @@ func (r *repository) InvalidateTasks(
 	ctx context.Context,
 	userID, taskID uuid.UUID,
 ) {
-	keys := []string{taskKey(uuid.Nil()), taskKey(userID)}
+	keys := []string{tasksKey(uuid.Nil()), tasksKey(userID)}
 	if taskID != uuid.Nil() {
 		keys = append(keys, taskKey(taskID))
 	}
