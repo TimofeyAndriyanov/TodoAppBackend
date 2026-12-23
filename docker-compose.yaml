@@ -8,13 +8,14 @@ services:
     environment:
       - HTTP_ADDR=:5050
       - POSTGRES_HOST=todoapp-postgres
+      - REDIS_HOST=todoapp-redis
       - LOGGER_FOLDER=/app/out/logs
     volumes:
       - ${PROJECT_ROOT}/out/logs:/app/out/logs
     ports:
       - "5050:5050"
     restart: always
-    
+  
   todoapp-postgres:
     image: postgres:18.7-alpine
     container_name: todoapp-env-postgres
@@ -32,12 +33,31 @@ services:
       retries: 30
       start_period: 5s
 
-  port-forwarder:
+  todoapp-redis:
+    image: redis:8.12.2-alpine
+    container_name: todoapp-env-redis
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - ${PROJECT_ROOT}/out/redis_data:/data
+    restart: always
+
+  postgres-forwarder:
     image: alpine/socat:1.8.0.3
-    container_name: todoapp-env-port-forwarder
-    command: tcp-listen:${POSTGRES_PORT},fork,reuseaddr tcp-connect:todoapp-postgres:${POSTGRES_PORT}
+    container_name: todoapp-env-postgres-forwarder
+    command:
+      - TCP-LISTEN:${POSTGRES_PORT},fork,reuseaddr
+      - TCP:todoapp-postgres:${POSTGRES_PORT}
     ports:
       - "127.0.0.1:${POSTGRES_PORT}:${POSTGRES_PORT}"
+  
+  redis-forwarder:
+    image: alpine/socat:1.8.0.3
+    container_name: todoapp-env-redis-forwarder
+    command:
+      - TCP-LISTEN:${REDIS_PORT},fork,reuseaddr
+      - TCP:todoapp-redis:${REDIS_PORT}
+    ports:
+      - "127.0.0.1:${REDIS_PORT}:${REDIS_PORT}"
 
   todoapp-postgres-migrate:
     image: migrate/migrate:v4.20.1

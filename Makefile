@@ -20,6 +20,7 @@ service-cleanup: env-cleanup todoapp-undeploy
 run:
 	@export LOGGER_FOLDER=${PROJECT_ROOT}/out/logs && \
 	export POSTGRES_HOST=localhost && \
+	export REDIS_HOST=localhost && \
 	go mod tidy && \
 	go run ${PROJECT_ROOT}/cmd/todoapp/main.go
 
@@ -30,11 +31,10 @@ todoapp-undeploy:
 	@docker compose down todoapp
 
 env-up:
-	@docker compose up -d --wait todoapp-postgres
+	@docker compose up -d --wait todoapp-postgres todoapp-redis
 
 env-down:
-	@docker compose down todoapp-postgres port-forwarder
-
+	@docker compose down todoapp-postgres todoapp-redis postgres-forwarder redis-forwarder
 
 env-cleanup:
 	@read -p "Очистить PostgreSQL volume? Опасность утери данных. [y/N]: " ans; \
@@ -48,11 +48,21 @@ env-cleanup:
 	fi
 
 
-env-port-forward:
-	@docker compose up -d port-forwarder
+env-port-forward: postgres-port-forward redis-port-forward
 
-env-port-close:
-	@docker compose down port-forwarder
+env-port-close: postgres-port-close redis-port-close
+
+postgres-port-forward:
+	@docker compose up -d postgres-forwarder
+
+postgres-port-close:
+	@docker compose down postgres-forwarder
+
+redis-port-forward:
+	@docker compose up -d redis-forwarder
+
+redis-port-close:
+	@docker compose down redis-forwarder
 
 migrate-create:
 	@if [ -z "$(name)" ]; then \
@@ -98,8 +108,11 @@ swagger-gen:
 help:
 	@echo "Доступные цели:"
 	@echo "  run              - Локальный запуск                           "
-	@echo "  deploy           - Запустить в docker контейнере              "
-	@echo "  undeploy         - Остановить docker контейнер                "
+	@echo "  service-init     - Запустить в docker контейнере              "
+	@echo "  service-deploy   - Запустить в docker контейнере              "
+	@echo "  service-undeploy   - Запустить в docker контейнере              "
+	@echo "  todoapp-deploy   - Запустить в docker контейнере              "
+	@echo "  todoapp-undeploy - Остановить docker контейнер                "
 	@echo "  env-up           - Запустить окружение                        "
 	@echo "  env-down         - Остановить окружение                       "
 	@echo "  env-cleanup      - Удалить данные окружения                   "

@@ -12,7 +12,7 @@ import (
 
 func (r *statisticsRepository) GetTasks(
 	ctx context.Context,
-	userId uuid.UUID,
+	userId *uuid.UUID,
 	from,
 	to *time.Time,
 ) ([]domain.Task, error) {
@@ -28,7 +28,7 @@ func (r *statisticsRepository) GetTasks(
 	args := []any{}
 	conditions := []string{}
 
-	if userId != uuid.Nil() {
+	if userId != nil {
 		conditions = append(conditions, fmt.Sprintf("author_user_id=$%d", len(args)+1))
 		args = append(args, userId)
 	}

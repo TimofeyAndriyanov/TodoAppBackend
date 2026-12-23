@@ -32,17 +32,17 @@ func GetIntQueryParam(r *http.Request, key string) (*int, error) {
 	return &val, nil
 }
 
-func GetUuidQueryParam(r *http.Request, key string) (uuid.UUID, error) {
+func GetUuidQueryParam(r *http.Request, key string) (*uuid.UUID, error) {
 	param := r.URL.Query().Get(key)
 
 	if param == "" {
-		return uuid.Nil(), nil
+		return nil, nil
 	}
 
 	val, err := uuid.Parse(param)
 
 	if err != nil {
-		return uuid.Nil(), fmt.Errorf(
+		return nil, fmt.Errorf(
 			"param='%s' by key='%s' not a valid uuid: %v: %w",
 			param,
 			key,
@@ -51,7 +51,7 @@ func GetUuidQueryParam(r *http.Request, key string) (uuid.UUID, error) {
 		)
 	}
 
-	return val, nil
+	return &val, nil
 }
 
 func GetDateQueryParam(r *http.Request, key string) (*time.Time, error) {
